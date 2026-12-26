@@ -25,6 +25,11 @@ jobs:
       - run: python -m ruff check src tests scripts
       - run: python -m ruff format --check src tests scripts
       - run: python -m pytest -q
+      - name: Exercise bilingual demo in Chrome at 360px and 1280px
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.12'
+        run: |
+          python -m pip install -c requirements.lock -e '.[preview]'
+          python scripts/check_demo_page.py
       - run: python scripts/check_public_tree.py
       - run: python scripts/export_public.py --destination public-export
       - run: python -m build public-export --outdir dist
