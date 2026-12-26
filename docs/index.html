@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101e30">
+  <meta name="description" content="Follow a single stock through three investment paths in a four-fund portfolio. Change the mix and see what remains undisclosed. A synthetic, local example.">
+  <title>Four funds, one stock · Portfolio Evidence Lab</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101e30'/%3E%3Cpath d='M6 23V9h6v14zm8 0V6h5v17zm7 0V13h5v10z' fill='%2366e1ca'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="lab.css">
+  <script defer src="exposure.js"></script>
+  <script defer src="lab.js"></script>
+</head>
+<body>
+  <header>
+    <nav class="wrap">
+      <a href="https://github.com/moonmu687-wq/portfolio-evidence-lab-oss" class="brand">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#101e30"/><path d="M6 23V9h6v14zm8 0V6h5v17zm7 0V13h5v10z" fill="#66e1ca"/></svg>
+        Portfolio Evidence Lab
+      </a>
+      <div class="tools">
+        <button type="button" id="language" lang="zh-CN" hidden>中文</button>
+        <a href="https://github.com/moonmu687-wq/portfolio-evidence-lab-oss">GitHub ↗</a>
+      </div>
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="intro">
+      <p class="kicker" data-zh="基金穿透　/　合成数据">FUND LOOK-THROUGH　/　SYNTHETIC DATA</p>
+      <h1 data-zh="四只基金，多少资金投向同一只股票？">Four funds. How much goes to one stock?</h1>
+      <p data-zh="A 和 B 直接持有股票 X。D 通过 A 间接持有 X。如果只看第一层，你会漏掉多少？">Funds A and B hold stock X. Fund D owns units of A. How much would a first pass miss?</p>
+    </section>
+    <noscript><p>The default example appears below. Enable JavaScript to change the weights. 以下为默认组合，启用 JavaScript 可调整权重。</p></noscript>
+    <div class="dashboard">
+      <section class="result" aria-labelledby="result-title">
+        <h2 id="result-title" data-zh="股票 X 的已识别敞口">Identified exposure to X</h2>
+        <div class="headline"><strong id="total">31.15%</strong><span data-zh="占组合净资产">of portfolio NAV</span></div>
+        <p class="miss"><span data-zh="其中经 D 间接持有">Through D alone</span> <b id="via">5.40%</b></p>
+        <div class="stack" aria-hidden="true">
+          <i id="partX"></i><i id="partOther"></i><i id="partUnknown"></i>
+        </div>
+        <dl class="legend">
+          <div><dt><i class="stock"></i><span data-zh="股票 X">Stock X</span></dt><dd id="stock">31.15%</dd></div>
+          <div><dt><i class="other"></i><span data-zh="其他已识别资产">Other known assets</span></dt><dd id="other">40.75%</dd></div>
+          <div><dt><i class="unresolved"></i><span data-zh="未识别资产">Unidentified assets</span></dt><dd id="unknown">28.10%</dd></div>
+        </dl>
+        <p class="note" data-zh="未披露的部分单独列示。仅凭现有明细，无法确定其中是否还有 X。">Undisclosed holdings stay separate. The available records cannot rule out more exposure to X.</p>
+      </section>
+      <section class="controls" aria-labelledby="mix">
+        <div class="row"><h2 id="mix" data-zh="调整组合">Change the mix</h2><button type="button" id="reset" data-zh="重置">Reset</button></div>
+        <div class="row weight"><label for="weight" data-zh="联接基金 D 的权重">Weight of feeder fund D</label><output id="value" for="weight">15%</output></div>
+        <input id="weight" type="range" min="0" max="40" step="1" value="15" aria-describedby="transfer">
+        <div class="scale"><span>0%</span><span>20%</span><span>40%</span></div>
+        <p id="transfer" data-zh="A、B 权重固定。增加 D 时，相应减少防御基金 C，组合总权重始终为 100%。">A and B stay fixed. Every point added to D comes from defensive fund C, keeping the total at 100%.</p>
+        <div class="funds">
+          <div><span data-zh="A　成长">A　Growth</span><b>35%</b></div>
+          <div><span data-zh="B　成长">B　Growth</span><b>25%</b></div>
+          <div><span data-zh="C　防御">C　Defensive</span><b id="c">25%</b></div>
+          <div><span data-zh="D　联接">D　Feeder</span><b id="d">15%</b></div>
+        </div>
+        <div class="presets" id="presets">
+          <button type="button" data-weight="0" data-zh="不持有 D" aria-pressed="false">No D</button>
+          <button type="button" data-weight="15" data-zh="原始组合" aria-pressed="true">Original</button>
+          <button type="button" data-weight="40" data-zh="D 占 40%" aria-pressed="false">40% in D</button>
+        </div>
+        <span class="sr" id="summary" role="status"></span>
+      </section>
+    </div>
+    <section class="work">
+      <div class="row"><h2 data-zh="沿三条路径复算">Trace all three paths</h2><span class="unit" data-zh="单位为组合净资产的百分比">% of portfolio NAV</span></div>
+      <table>
+        <thead><tr><th scope="col" data-zh="持有路径">Path</th><th scope="col" data-zh="权重相乘">Weights</th><th scope="col" data-zh="对 X 的敞口">Exposure</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">A → X</th><td>35% × 45%</td><td>15.75%</td></tr>
+          <tr><th scope="row">B → X</th><td>25% × 40%</td><td>10.00%</td></tr>
+          <tr><th scope="row">D → A → X</th><td><span id="d2">15%</span> × 80% × 45%</td><td id="third">5.40%</td></tr>
+        </tbody>
+        <tfoot><tr><th scope="row" colspan="2" data-zh="合计已识别敞口">Identified exposure</th><td id="sum">31.15%</td></tr></tfoot>
+      </table>
+      <p data-zh="D 有 80% 的资金投向 A，A 有 45% 投向 X。从 C 转移 1 个百分点到 D，组合中可确认的 X 敞口便增加 0.36 个百分点。">Fund D invests 80% in A, which invests 45% in X. Moving one percentage point from C to D adds 0.36 percentage points of identified exposure to X.</p>
+      <details>
+        <summary data-zh="未识别部分怎么算？">How is the unidentified share calculated?</summary>
+        <p data-zh="A、B、C 分别有 30%、40%、10% 未披露。D 持有 80% 的 A 和 10% 的黄金，其余 10% 未披露。穿透 A 后，D 中无法识别的比例为 10% + 80% × 30% = 34%。">A, B and C leave 30%, 40% and 10% undisclosed. D reports 80% in A and 10% in gold. Its unidentified share is the missing 10% plus the gap inside A, or 10% + 80% × 30% = 34%.</p>
+        <p class="formula" id="formula">35% × 30% + 25% × 40% + 25% × 10% + 15% × 34% = 28.10%</p>
+        <p data-zh="这里的 X 对应 US:SYNTH_A。所有产品和持仓均为虚构。调整权重只会重算本页的敞口，下载报告始终使用原始组合。">X stands for US:SYNTH_A. All funds and holdings are fictional. This page recalculates exposures only. The downloadable report always uses the original weights.</p>
+      </details>
+    </section>
+    <footer>
+      <p data-zh="本页在浏览器内计算，无需上传持仓。">Calculated in this browser. No holdings upload required.</p>
+      <div>
+        <a href="https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/blob/main/src/portfolio_lab/demo.py" data-zh="查看样例数据 ↗">Source data ↗</a>
+        <a href="https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/blob/main/tests/test_interactive_demo.py" data-zh="核对测试 ↗">Check the tests ↗</a>
+        <a href="https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest/download/synthetic-demo.zip" data-zh="下载原始报告与 CSV ↓">Original report + CSV ↓</a>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>

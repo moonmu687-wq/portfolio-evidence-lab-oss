@@ -5,111 +5,99 @@
 [![MIT license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/moonmu687-wq/portfolio-evidence-lab-oss)](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest)
 
-Reproducible fund look-through and portfolio risk research.
+Trace a stock through nested funds, measure its share of the portfolio and see what remains undisclosed. The Python toolkit also estimates portfolio risk and saves the inputs and code needed to reproduce each run.
 
-Know what you own, where your risk comes from, and what the data cannot tell you.
+**[Try the interactive demo](https://moonmu687-wq.github.io/portfolio-evidence-lab-oss/?lang=en)** · [中文说明](README.zh-CN.md) · [HTML report](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest/download/Portfolio_Decision_Report.html) · [Report with CSV and JSON](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest/download/synthetic-demo.zip)
 
-[中文说明](README.zh-CN.md)
+## Four funds, one stock
 
-## See the report before installing
+How much of this synthetic portfolio can we trace to stock X (`US:SYNTH_A`)? Funds A and B account for **25.75%**. The feeder fund D invests 80% of its assets in A, adding **5.40 percentage points** through a third path.
 
-Download the [standalone HTML report](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest/download/Portfolio_Decision_Report.html) and open it in a browser. Download the [report and CSV bundle](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest/download/synthetic-demo.zip) to use its data links. Reading either report needs no Python installation.
+| Path to stock X | Calculation | Share of portfolio NAV |
+| --- | ---: | ---: |
+| A → X | 35% × 45% | 15.75% |
+| B → X | 25% × 40% | 10.00% |
+| D → A → X | 15% × 80% × 45% | 5.40% |
+| **Identified exposure to X** | | **31.15%** |
 
-![Production report overview, labeled as a synthetic demonstration](docs/demo/report-overview.png)
+Other identified assets account for 40.75%. The remaining **28.10%** is unknown. The disclosures establish 31.15% as a lower bound on exposure to X in this long-only example.
 
-The example identifies 71.9% of underlying NAV and preserves 28.1% as unknown. Fund 990001 has a 35% capital weight but contributes about 49% of estimated volatility risk.
+[Move D from 15% to 0%](https://moonmu687-wq.github.io/portfolio-evidence-lab-oss/?lang=en) and watch the third path disappear. Each percentage point you take from D goes to defensive fund C. A and B stay fixed. The slider covers 0–40%. All funds, holdings, prices and amounts are fictional.
 
-![Synthetic capital weights and volatility risk contributions](docs/demo/report-weights.png)
+[Inspect the inputs](src/portfolio_lab/demo.py) · [Follow the calculation](src/portfolio_lab/exposure.py) · [Check the default results](tests/test_demo.py) · [Test all 41 scenarios](tests/test_interactive_demo.py)
 
-These are captures of the generated report, not a separate interface. All four products, prices, holdings, and amounts are fictional. See [preview details](docs/demo/README.md).
+<details>
+<summary>See the generated report and risk contributions</summary>
+
+![Synthetic report showing known and unknown holdings](docs/demo/report-overview.png)
+
+Fund A (990001) accounts for 35% of capital and contributes about 49% of estimated portfolio volatility in the baseline example.
+
+![Capital weights and contributions to volatility in the synthetic portfolio](docs/demo/report-weights.png)
+
+Open the standalone HTML in a browser without installing Python. Extract the [full bundle](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest/download/synthetic-demo.zip) to follow the report's CSV and JSON links. [Preview details](docs/demo/README.md)
+
+</details>
 
 ## Try it offline
 
-Use Python 3.12 or later in a virtual environment. From a source checkout:
+For the interactive example alone, open `docs/index.html` from a local checkout. For the full report, use the Python package.
+
+Start in an active Python 3.12 or 3.13 virtual environment. Skip the first two commands if you are already in the repository root.
 
 ```sh
+git clone https://github.com/moonmu687-wq/portfolio-evidence-lab-oss.git
+cd portfolio-evidence-lab-oss
 python -m pip install -c requirements.lock .
 portfolio-lab demo --destination demo-workspace
 ```
 
-Open the HTML report printed by the command. Running the installed demo needs no account, API key or network connection. Installation requires Python dependencies.
-
-All four products, prices, holdings and amounts are synthetic. The report displays that label and its actual provenance.
-
-| Independently calculable fixture result | Value |
-| --- | ---: |
-| Identified underlying NAV share | 71.9% |
-| Unresolved share | 28.1% |
-| Exposure to fictional US:SYNTH_A | 31.15% |
-
-The example includes overlapping equity funds, a defensive fund and a feeder. Unreported assets remain unknown at each recursion level.
-
-## What it does
-
-- Preserves disclosure dates, publication dates, source identifiers and scope.
-- Recursively expands funds, detects cycles and reconciles weight totals.
-- Reports known overlap and a conservative upper bound for incomplete disclosures.
-- Estimates covariance, Euler volatility contributions, drawdown and empirical weekly CVaR.
-- Compares constrained research candidates, costs and a chronological holdout.
-- Records input/source hashes and content-addressed evidence for replay.
-
-All numbers come from Python calculations. Research candidates are conditional model outputs, not orders or return forecasts.
-
-## Bring local data
-
-```sh
-portfolio-lab import-csv positions.csv --output private/ssot/raw.json
-portfolio-lab run --root .
-```
-
-Also provide a research configuration, CNY total-return NAV observations and normalized holdings. See [input contracts](docs/DATA.md).
+Open the HTML file at the path printed by the command. Installation fetches dependencies. The demo then runs offline without credentials. Choose a fresh destination for each run.
 
 ## Verify and replay
 
-Replace RUN_ID with the printed run identifier:
+Replace `RUN_ID` with the directory name between `runs/` and `Portfolio_Decision_Report.html` in the printed path. Use the workspace generated above. The downloadable report bundle contains outputs only.
 
 ```sh
 portfolio-lab verify demo-workspace/private/runs/RUN_ID/manifest.json --root demo-workspace
 portfolio-lab replay demo-workspace/private/runs/RUN_ID/manifest.json --root demo-workspace --destination replay-workspace
 ```
 
-Replay requires the recorded Python and dependency versions. It restores saved inputs and source to a new directory. Hash verification detects changes; it does not establish that an original disclosure was accurate.
+Verification checks the saved input, code and output hashes. The accuracy of the underlying disclosures still needs independent review. Replay runs the saved code in a new directory and requires matching Python and package versions. Only replay workspaces you trust.
+
+## Bring local data
+
+Use a separate source checkout. Prepare `positions.csv`, CNY total-return NAVs, dated holdings and the research configuration as described in the [input guide](docs/DATA.md). Then run these commands from the checkout root.
+
+```sh
+portfolio-lab import-csv positions.csv --output private/ssot/raw.json
+portfolio-lab run --root .
+```
+
+The engine checks dates and fund cycles, reconciles weights and bounds overlap when disclosures are incomplete. The report includes volatility contributions, drawdown, historical weekly CVaR and comparisons of constrained portfolios with costs and a chronological holdout. Treat the comparisons as research scenarios.
 
 ## Development
 
 ```sh
-python -m pip install -e ".[dev]"
+python -m pip install -c requirements.lock -e ".[dev]"
 python -m pytest -q
 python -m ruff check src tests scripts
 python -m ruff format --check src tests scripts
 python -m build
 ```
 
-Tests exercise mathematical reconciliations, input failures, the production demo path, replay and tamper detection. See [contributing](CONTRIBUTING.md).
-
-CI tests Python 3.12 and 3.13 on Linux and Windows. `scikit-learn` supplies the Ledoit-Wolf estimator used by the risk engine.
+With Node.js available, pytest also checks the interactive calculator against the Python engine at every slider position. CI tests Python 3.12 and 3.13 on Linux and Windows, including installation from a built wheel, verification and replay. AI tools assisted with code and documentation. Please share [reproducible examples](CONTRIBUTING.md) using synthetic data.
 
 ## Download a version
 
-[Releases](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest) contain a wheel, source distribution, synthetic report bundle, standalone HTML, and SHA-256 checksums. See the [changelog](CHANGELOG.md) and [maintenance instructions](docs/MAINTENANCE.md). Releases are built from a commit that passed the full quality workflow. PyPI publishing is not configured.
+[GitHub Releases](https://github.com/moonmu687-wq/portfolio-evidence-lab-oss/releases/latest) include the wheel, source archive, synthetic reports and SHA-256 checksums. To install a downloaded wheel, run `python -m pip install PATH_TO_WHEEL` with the actual file path, then run the demo command above.
 
-To install a downloaded wheel in a virtual environment:
-
-```sh
-python -m pip install portfolio_evidence_lab-0.1.0-py3-none-any.whl
-portfolio-lab demo --destination demo-workspace
-```
+[Changelog](CHANGELOG.md) · [Maintenance](docs/MAINTENANCE.md) · [MIT license](LICENSE)
 
 ## Privacy and data
 
-Public examples and screenshots use synthetic data or data with documented reuse permission. Source adapters do not grant data access or redistribution rights.
-
-The [source register](docs/DATA_SOURCES.md) records reviewed notices, unresolved permissions, and publication boundaries. The public demo and release generation do not call live adapters.
+Keep private workspaces, reports and credentials out of Git and public issues. The public demo and release process use synthetic inputs. Data providers set their own access and redistribution terms. See the [source register](docs/DATA_SOURCES.md) before using an adapter.
 
 ## Related projects
 
-[QuantStats](https://github.com/ranaroussi/quantstats) provides performance analytics.
-[Riskfolio-Lib](https://github.com/dcajasn/Riskfolio-Lib) provides portfolio optimization.
-[fund-overlap-lab](https://github.com/JordiCorbilla/fund-overlap-lab) supports fund overlap and recursive expansion.
-
-This project focuses on explicit disclosure gaps and reproducible research evidence. No uniqueness or adoption claim is implied.
+[QuantStats](https://github.com/ranaroussi/quantstats) for performance analytics · [Riskfolio-Lib](https://github.com/dcajasn/Riskfolio-Lib) for optimization · [fund-overlap-lab](https://github.com/JordiCorbilla/fund-overlap-lab) for fund overlap
