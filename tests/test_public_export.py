@@ -19,6 +19,7 @@ def test_export_omits_runtime_files_and_git_history(tmp_path):
             "scripts/export_public.py",
             "scripts/check_public_tree.py",
             "scripts/render_demo.py",
+            "scripts/check_demo_page.py",
             ".github/dependabot.yml",
         }
     ):

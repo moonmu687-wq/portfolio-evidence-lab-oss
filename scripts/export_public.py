@@ -47,7 +47,12 @@ def selected(root):
     files += [root / name for name in sorted(DOC_FILES | PREVIEW_IMAGES)]
     files += [
         root / name
-        for name in ("scripts/export_public.py", "scripts/check_public_tree.py", "scripts/render_demo.py")
+        for name in (
+            "scripts/export_public.py",
+            "scripts/check_public_tree.py",
+            "scripts/render_demo.py",
+            "scripts/check_demo_page.py",
+        )
     ]
     files += [root / ".github/dependabot.yml"]
     files += sorted((root / ".github/workflows").glob("*.yml"))

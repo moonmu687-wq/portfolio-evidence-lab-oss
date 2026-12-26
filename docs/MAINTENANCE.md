@@ -4,7 +4,7 @@
 
 GitHub Pages serves `main` → `/docs`. Open `docs/index.html` locally or serve the directory with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`. Use `?lang=en` and `?lang=zh` to check both languages. The page uses only local scripts, styles and synthetic inputs. Keep all files under `docs/` safe to publish.
 
-The four fund codes 990001–990004 correspond to A–D. Update `exposure.js`, the static fallback in `index.html` and both READMEs together if the Python fixture changes. With Node.js on PATH, `python -m pytest -q tests/test_interactive_demo.py` checks every slider position against the Python engine. Confirm the three presets, reset button, language switch and the unknown-share breakdown on a narrow screen before publishing.
+The four fund codes 990001–990004 correspond to A–D. Update `exposure.js`, the static fallback in `index.html` and both READMEs together if the Python fixture changes. With Node.js on PATH, `python -m pytest -q tests/test_interactive_demo.py` checks every slider position against the Python engine. To test the page in a local Chrome installation, install the preview extra as shown below and run `python scripts/check_demo_page.py`. The Linux 3.12 CI job checks both languages at 360 and 1280 pixels. It exercises presets, keyboard control, language switching, reset, the unknown-share breakdown and horizontal overflow. The page runs from the checkout with HTTP and HTTPS requests blocked.
 
 ## Regenerate synthetic screenshots
 
