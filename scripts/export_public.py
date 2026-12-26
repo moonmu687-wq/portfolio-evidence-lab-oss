@@ -19,6 +19,11 @@ ROOT_FILES = {
     ".gitattributes",
 }
 DOC_FILES = {
+    "docs/.nojekyll",
+    "docs/index.html",
+    "docs/lab.css",
+    "docs/exposure.js",
+    "docs/lab.js",
     "docs/DATA.md",
     "docs/DATA_SOURCES.md",
     "docs/MAINTENANCE.md",
