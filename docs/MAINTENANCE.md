@@ -1,5 +1,11 @@
 # Maintain the public release
 
+## Maintain the interactive example
+
+GitHub Pages serves `main` → `/docs`. Open `docs/index.html` locally or serve the directory with `python -m http.server 8000 --bind 127.0.0.1 --directory docs`. Use `?lang=en` and `?lang=zh` to check both languages. The page uses only local scripts, styles and synthetic inputs. Keep all files under `docs/` safe to publish.
+
+The four fund codes 990001–990004 correspond to A–D. Update `exposure.js`, the static fallback in `index.html` and both READMEs together if the Python fixture changes. With Node.js on PATH, `python -m pytest -q tests/test_interactive_demo.py` checks every slider position against the Python engine. Confirm the three presets, reset button, language switch and the unknown-share breakdown on a narrow screen before publishing.
+
 ## Regenerate synthetic screenshots
 
 Use Python 3.12 and the recorded runtime constraints. The optional `preview` extra installs the renderer separately from the research runtime.
